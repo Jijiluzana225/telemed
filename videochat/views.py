@@ -629,7 +629,6 @@ def process_consultation(request, pk):
         "status_form": form
     })
 
-
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.utils import timezone
@@ -643,13 +642,22 @@ from .utils import send_sms
 @login_required
 def add_appointment(request, consultation_id):
 
-    consultation = get_object_or_404(ConsultationRequest, id=consultation_id)
+    consultation = get_object_or_404(
+        ConsultationRequest,
+        id=consultation_id
+    )
 
     appointment = Appointment.objects.filter(
         consultation=consultation
     ).first()
 
-    if form.is_valid():
+    if request.method == "POST":
+        form = AppointmentForm(
+            request.POST,
+            instance=appointment
+        )
+
+        if form.is_valid():
             obj = form.save(commit=False)
 
             obj.consultation = consultation
@@ -660,31 +668,39 @@ def add_appointment(request, consultation_id):
 
             obj.save()
 
-            # Change consultation status to ongoing
+            # Update consultation status
             consultation.status = "ongoing"
             consultation.save()
 
             # Convert to Manila time
             manila_time = timezone.localtime(
-            obj.appointment_date,
-            ZoneInfo("Asia/Manila")
-        )
+                obj.appointment_date,
+                ZoneInfo("Asia/Manila")
+            )
 
-            # 📱 SMS NOTIFICATION
+            # SMS notification
             message = (
                 f"Dr Caday Clinic: Appointment scheduled.\n"
-                f"Date: {manila_time.strftime('%Y-%m-%d %I:%M %p')}\n"              
+                f"Date: {manila_time.strftime('%Y-%m-%d %I:%M %p')}\n"
                 f"Please be ready for your Online Video Consultation."
             )
 
-            result = send_sms(consultation.patient.phone_number, message)
+            result = send_sms(
+                consultation.patient.phone_number,
+                message
+            )
 
             print("SMS Result:", result)
 
-            if isinstance(result, dict) and ("error" in result or "errors" in result):
+            if isinstance(result, dict) and (
+                "error" in result or "errors" in result
+            ):
                 print("SMS failed for appointment notification")
 
-            return redirect("process_consultation", consultation.id)
+            return redirect(
+                "process_consultation",
+                consultation.id
+            )
 
     else:
         form = AppointmentForm(instance=appointment)
@@ -696,8 +712,7 @@ def add_appointment(request, consultation_id):
         "form": form,
         "consultation": consultation,
         "appointment": appointment
-    }) 
-
+    })
 
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import Patient
