@@ -649,10 +649,7 @@ def add_appointment(request, consultation_id):
         consultation=consultation
     ).first()
 
-    if request.method == "POST":
-        form = AppointmentForm(request.POST, instance=appointment)
-
-        if form.is_valid():
+    if form.is_valid():
             obj = form.save(commit=False)
 
             obj.consultation = consultation
@@ -663,14 +660,20 @@ def add_appointment(request, consultation_id):
 
             obj.save()
 
-            # ✅ CONVERT TO MANILA TIME (AFTER SAVE)
-            manila_time = timezone.localtime(obj.appointment_date, ZoneInfo("Asia/Manila"))
+            # Change consultation status to ongoing
+            consultation.status = "ongoing"
+            consultation.save()
+
+            # Convert to Manila time
+            manila_time = timezone.localtime(
+            obj.appointment_date,
+            ZoneInfo("Asia/Manila")
+        )
 
             # 📱 SMS NOTIFICATION
             message = (
                 f"Dr Caday Clinic: Appointment scheduled.\n"
-                f"Date: {manila_time.strftime('%Y-%m-%d %I:%M %p')}\n"
-                f"Room: {obj.room_name}\n"
+                f"Date: {manila_time.strftime('%Y-%m-%d %I:%M %p')}\n"              
                 f"Please be ready for your Online Video Consultation."
             )
 
