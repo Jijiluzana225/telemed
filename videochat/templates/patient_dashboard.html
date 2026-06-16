@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="container py-3">
+
+    <!-- PROFILE CARD -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+
+            <div class="row align-items-center g-3">
+
+                <!-- PROFILE IMAGE -->
+                <div class="col-12 col-md-2 text-center">
+                    {% if patient.profile_picture %}
+                        <img src="{{ patient.profile_picture.url }}"
+                             class="rounded-circle border"
+                             style="width:90px;height:90px;object-fit:cover;">
+                    {% else %}
+                        <div class="bg-secondary rounded-circle mx-auto"
+                             style="width:90px;height:90px;"></div>
+                    {% endif %}
+                </div>
+
+                <!-- INFO -->
+                <div class="col-12 col-md-10 text-center text-md-start">
+                    <h4 class="mb-1">
+                        Welcome, {{ patient.first_name }} {{ patient.last_name }}
+                    </h4>
+
+                    <div class="text-muted small">
+                        <div>📞 {{ patient.phone_number }}</div>
+                        <div>✉️ {{ patient.email }}</div>
+                        <div>📍 {{ patient.address }}</div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ACTION BUTTON -->
+    <div class="d-grid mb-4">
+        <a href="{% url 'request_consultation' %}" class="btn btn-primary btn-lg">
+            Request Consultation | Mohanyo og Konsultasyon
+        </a>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- APPOINTMENTS -->
+        <div class="col-12 col-lg-6">
+
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+
+                    <h5 class="mb-3">My Appointments | Akong mga Iskedyul sa Appointment</h5>
+
+                    {% for appt in appointments %}
+                        <div class="border rounded p-3 mb-3">
+
+                            <div><b>Date:</b> {{ appt.appointment_date }}</div>
+                            <div><b>Status:</b> {{ appt.status }}</div>
+
+                            {% if appt.status == "scheduled" %}
+                                <a href="/room/{{ appt.room_name }}/"
+                                   class="btn btn-success btn-sm mt-2">
+                                    Join Video Chat
+                                </a>
+                            {% endif %}
+                            <div><b>Note:</b> {{ appt.notes }}</div>
+
+                        </div>
+                    {% empty %}
+                        <div class="text-muted">No appointments found. | Walay mga iskedyul nga makita.</div>
+                    {% endfor %}
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- CONSULTATIONS -->
+        <div class="col-12 col-lg-6">
+
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+
+                    <h5 class="mb-3">My Consultation Requests | Akong mga Hangyo sa Konsultasyon</h5>
+
+{% for consultation in consultations %}
+
+<div class="card mb-3 shadow-sm border-0">
+
+    <!-- HEADER (BLUE) -->
+    <div class="card-header bg-primary text-white">
+        <strong>Consultation #{{ consultation.id }}</strong>
+        <span class="float-end">{{ consultation.consultation_date }}</span>
+    </div>
+
+    <div class="card-body">
+
+        <p><strong>Chief Complaint:</strong> {{ consultation.chief_complaint }}</p>
+
+        <!-- STATUS -->
+        <p>
+            <strong>Status:</strong>
+
+            {% if consultation.status == "pending" %}
+                <span class="badge bg-warning text-dark">Pending</span>
+            {% elif consultation.status == "ongoing" %}
+                <span class="badge bg-info text-dark">Ongoing</span>
+            {% elif consultation.status == "completed" %}
+                <span class="badge bg-success">Completed</span>
+            {% else %}
+                <span class="badge bg-secondary">{{ consultation.status }}</span>
+            {% endif %}
+        </p>
+
+        <hr>
+
+        <!-- DIAGNOSIS (RED CARD STYLE) -->
+        <div class="p-3 mb-3 rounded bg-light border-start border-4 border-danger">
+            <h6 class="text-danger mb-2">Diagnosis</h6>
+
+            {% if consultation.diagnosis %}
+                <p><b>Diagnosis:</b> {{ consultation.diagnosis.diagnosis_text }}</p>
+                <p><b>Doctor Note:</b> {{ consultation.diagnosis.doctor_notes }}</p>
+            {% else %}
+                <p class="text-muted">No diagnosis yet</p>
+            {% endif %}
+        </div>
+
+    <div class="p-3 mb-3 rounded bg-light border-start border-4 border-success">
+    <h6 class="text-success mb-2">Prescriptions</h6>
+
+    {% if consultation.prescriptions.all|length > 0 %}
+
+        {% for p in consultation.prescriptions.all %}
+
+            <p><b>Medicine:</b> {{ p.prescription|truncatechars:80 }}</p>
+
+            {% if p.prescription_attachment %}
+                <a href="{{ p.prescription_attachment.url }}"
+                   target="_blank"
+                   class="btn btn-sm btn-outline-success mb-2">
+                    View Prescription
+                </a>
+            {% endif %}
+
+            <!-- FULL DETAILS BUTTON -->
+            <p><button type="button"
+                    class="btn btn-success btn-sm"
+                    data-bs-toggle="modal"
+                    data-bs-target="#prescriptionModal{{ p.id }}">
+                Full Details
+            </button>
+            </p>
+
+            <!-- FULLSCREEN MODAL -->
+            <div class="modal fade"
+                 id="prescriptionModal{{ p.id }}"
+                 tabindex="-1"
+                 aria-hidden="true">
+
+                <div class="modal-dialog modal-fullscreen modal-dialog-scrollable">
+                    <div class="modal-content">
+
+                        <!-- HEADER -->
+                        <div class="modal-header bg-success text-white">
+                            <h5 class="modal-title">
+                                Prescription Full Details
+                            </h5>
+
+                            
+                        </div>
+
+                        <!-- BODY -->
+                        <div class="modal-body">
+                            <textarea class="form-control"
+                                      rows="20"
+                                      readonly
+                                      style="resize:none;">{{ p.prescription }}</textarea>
+                        </div>
+
+                        <!-- FOOTER -->
+                        <div class="modal-footer">
+                            <button type="button"
+                                    class="btn btn-secondary"
+                                    data-bs-dismiss="modal">
+                                Close
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <hr>
+
+        {% endfor %}
+
+    {% else %}
+        <p class="text-muted">No prescriptions yet</p>
+    {% endif %}
+</div>
+
+        <!-- TREATMENT PLAN (ORANGE CARD STYLE) -->
+        <div class="p-3 rounded bg-light border-start border-4 border-warning">
+            <h6 class="text-warning mb-2">Treatment Plan</h6>
+
+            {% if consultation.treatment_plans.all|length > 0 %}
+                {% for t in consultation.treatment_plans.all %}
+                    <p><b>Instructions:</b> {{ t.instructions }}</p>
+                    <p><b>Follow-up:</b> {{ t.follow_up_date }}</p>
+                    <hr>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted">No treatment plan yet</p>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+{% endfor %}
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

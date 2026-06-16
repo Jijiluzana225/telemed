@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Update Profile{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-7">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body">
+
+                    <h3 class="mb-4">Update Profile</h3>
+
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <!-- FIRST NAME -->
+                        <div class="mb-3">
+                            <label class="form-label">First Name</label>
+                            {{ form.first_name }}
+                        </div>
+
+                        <!-- LAST NAME -->
+                        <div class="mb-3">
+                            <label class="form-label">Last Name</label>
+                            {{ form.last_name }}
+                        </div>
+
+                        <!-- PHONE -->
+                        <div class="mb-3">
+                            <label class="form-label">Phone Number</label>
+                            {{ form.phone_number }}
+                        </div>
+
+                        <!-- EMAIL -->
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            {{ form.email }}
+                        </div>
+
+                        <!-- ADDRESS -->
+                        <div class="mb-3">
+                            <label class="form-label">Address</label>
+                            {{ form.address }}
+                        </div>
+
+                        <!-- PROFILE PICTURE -->
+                        <div class="mb-3">
+
+                            <label class="form-label">Profile Picture</label>
+
+                            <!-- CURRENT IMAGE -->
+                            {% if form.instance.profile_picture %}
+                                <div class="mb-2">
+                                    <img src="{{ form.instance.profile_picture.url }}"
+                                         id="currentImage"
+                                         class="img-thumbnail"
+                                         style="max-height:150px;">
+                                </div>
+                            {% else %}
+                                <p class="text-muted">No current profile picture</p>
+                            {% endif %}
+
+                            <!-- FILE INPUT -->
+                            {{ form.profile_picture }}
+
+                            <!-- NEW PREVIEW -->
+                            <div class="mt-3">
+                                <img id="preview"
+                                     class="img-thumbnail d-none"
+                                     style="max-height:150px;">
+                            </div>
+
+                        </div>
+
+                        <!-- BUTTON -->
+                        <button type="submit" class="btn btn-primary w-100 mt-3">
+                            Save Changes
+                        </button>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const input = document.querySelector("input[type='file']");
+    const preview = document.getElementById("preview");
+
+    if (input) {
+        input.addEventListener("change", function (event) {
+
+            const file = event.target.files[0];
+
+            if (file) {
+                const reader = new FileReader();
+
+                reader.onload = function (e) {
+                    preview.src = e.target.result;
+                    preview.classList.remove("d-none");
+                };
+
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+});
+</script>
+{% endblock %}

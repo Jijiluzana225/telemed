@@ -1,0 +1,194 @@
+{% extends "base_doctor.html" %}
+
+{% block content %}
+
+
+
+<div class="container py-4">
+
+    <div class="row">
+
+        <!-- LEFT PANEL -->
+        <div class="col-lg-4">
+
+            <!-- DOCTOR PROFILE -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body text-center">
+
+                    {% if doctor.profile_picture %}
+                        <img src="{{ doctor.profile_picture.url }}"
+                             width="140" height="140"
+                             class="rounded-circle border mb-3">
+                    {% else %}
+                        <div class="bg-secondary rounded-circle mx-auto mb-3"
+                             style="width:140px;height:140px;"></div>
+                    {% endif %}
+
+                    <h4>Dr. {{ doctor.first_name }} {{ doctor.last_name }}</h4>
+
+                    <p class="text-muted">{{ doctor.specialization }}</p>
+
+                    <hr>
+
+                    <p><b>License:</b> {{ doctor.license_number }}</p>
+                    <p><b>Phone:</b> {{ doctor.phone_number }}</p>
+                    <p><b>Email:</b> {{ doctor.email }}</p>
+                    <p><b>Clinic:</b> {{ doctor.clinic_address }}</p>
+
+                </div>
+            </div>
+
+            <!-- STATS -->
+            <div class="card shadow-sm border-0">
+                <div class="card-body text-center">
+                    <h5>Pending Consultations</h5>
+                    <h1 class="text-primary fw-bold">{{ total_pending }}</h1>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RIGHT PANEL -->
+        <div class="col-lg-8">
+
+            <!-- 🔵 PENDING CONSULTATIONS -->
+            <div class="card shadow-sm border-0">
+
+                <div class="card-header bg-white">
+                    <h4 class="mb-0">Pending Consultation Requests</h4>
+                </div>
+
+                <div class="card-body">
+
+                    {% if pending_consultations %}
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover align-middle">
+
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Patient</th>
+                                    <th>Symptoms</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for consultation in pending_consultations %}
+                                <tr>
+                                    <td>#{{ consultation.id }}</td>
+                                    <td>
+                                        {{ consultation.patient.first_name }}
+                                        {{ consultation.patient.last_name }}
+                                    </td>
+                                    <td>{{ consultation.chief_complaint }}</td>
+                                    <td>{{ consultation.consultation_date }}</td>
+                                    <td>
+                                        <span class="badge bg-warning text-dark">
+                                            Pending
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'process_consultation' consultation.id %}"
+                                           class="btn btn-sm btn-primary">
+                                            Process
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                    {% else %}
+                        <div class="alert alert-info mb-0">
+                            No pending consultation requests.
+                        </div>
+                    {% endif %}
+
+                </div>
+            </div>
+
+            <!-- 🟢 ON-GOING CONSULTATIONS -->
+            <div class="card shadow-sm border-0 mt-4">
+
+                <div class="card-header bg-white">
+                    <h4 class="mb-0">Consultation Requests</h4>
+                </div>
+
+                <div class="card-body">
+
+                    {% if other_consultations %}
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover align-middle">
+
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Patient</th>
+                                    <th>Symptoms</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for consultation in other_consultations %}
+                                <tr>
+                                    <td>#{{ consultation.id }}</td>
+                                    <td>
+                                        {{ consultation.patient.first_name }}
+                                        {{ consultation.patient.last_name }}
+                                    </td>
+                                    <td>{{ consultation.chief_complaint }}</td>
+                                    <td>{{ consultation.consultation_date }}</td>
+                                    <td>
+                                        {% if consultation.status == "completed" %}
+                                            <span class="badge bg-success">Completed</span>
+                                        {% elif consultation.status == "cancelled" %}
+                                            <span class="badge bg-danger">Cancelled</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">
+                                                {{ consultation.status }}
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'process_consultation' consultation.id %}"
+                                           class="btn btn-sm btn-outline-primary">
+                                            View
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                    {% else %}
+                        <div class="alert alert-info mb-0">
+                            No other consultation records found.
+                        </div>
+                    {% endif %}
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>
+
+{% endblock %}
+
+

@@ -1,0 +1,137 @@
+{% extends "base_doctor.html" %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- PATIENT SUMMARY -->
+    <div class="card shadow-sm mb-4 border-0">
+        <div class="card-body">
+
+            <h5 class="mb-3 text-primary">Patient Summary</h5>
+
+            <div class="row g-3 align-items-center">
+
+                <!-- PROFILE IMAGE -->
+                <div class="col-md-2 text-center">
+                    {% if consultation.patient.profile_picture %}
+                        <img src="{{ consultation.patient.profile_picture.url }}"
+                             class="rounded-circle border"
+                             style="width:90px;height:90px;object-fit:cover;">
+                    {% else %}
+                        <div class="bg-secondary rounded-circle mx-auto"
+                             style="width:90px;height:90px;"></div>
+                    {% endif %}
+                </div>
+
+                <!-- DETAILS -->
+                <div class="col-md-10">
+
+                    <div class="row">
+
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Name:</strong>
+                                {{ consultation.patient.first_name }}
+                                {{ consultation.patient.last_name }}
+                            </p>
+
+                            <p class="mb-1"><strong>Age:</strong> {{ consultation.patient.age }}</p>
+                            <p class="mb-1"><strong>Gender:</strong> {{ consultation.patient.gender }}</p>
+                            <p class="mb-1"><strong>Blood Type:</strong> {{ consultation.patient.blood_type }}</p>
+                        </div>
+
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Phone:</strong> {{ consultation.patient.phone_number }}</p>
+                            <p class="mb-1"><strong>Email:</strong> {{ consultation.patient.email }}</p>
+                            <p class="mb-1"><strong>Address:</strong> {{ consultation.patient.address }}</p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h3>
+                {% if appointment %}
+                    Update Appointment
+                {% else %}
+                    Create Appointment
+                {% endif %}
+            </h3>
+
+            <hr>
+
+            <p><strong>Consultation ID:</strong> #{{ consultation.id }}</p>
+
+            <p><strong>Patient:</strong>
+                {{ consultation.patient.first_name }}
+                {{ consultation.patient.last_name }}
+            </p>
+
+            <p><strong>Chief Complaint:</strong> {{ consultation.chief_complaint }}</p>
+
+            <p><strong>Consultation Date:</strong> {{ consultation.consultation_date }}</p>
+
+        </div>
+    </div>
+
+    <!-- FORM -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label">Appointment Date & Time</label>
+                    {{ form.appointment_date }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Room Name</label>
+                    {{ form.room_name }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Notes</label>
+                    {{ form.notes }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Status</label>
+                    {{ form.status }}
+                </div>
+
+                <div class="d-flex gap-2">
+
+                    <button type="submit" class="btn btn-primary">
+                        {% if appointment %}
+                            Update Appointment
+                        {% else %}
+                            Save Appointment
+                        {% endif %}
+                    </button>
+
+                    <a href="{% url 'process_consultation' consultation.id %}"
+                       class="btn btn-secondary">
+                        Back
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

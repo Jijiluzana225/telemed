@@ -1,0 +1,51 @@
+{% extends "base_doctor.html" %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="card shadow-sm p-4">
+
+        <h3 class="mb-3">Prescription</h3>
+
+        <p>
+            <b>Patient:</b>
+            {{ consultation.patient.first_name }} {{ consultation.patient.last_name }}
+        </p>
+
+        <p>
+            <b>Chief Complaint:</b>
+            {{ consultation.chief_complaint }}
+        </p>
+
+        <hr>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <div class="d-flex gap-2 mt-3">
+
+                <!-- SAVE / UPDATE -->
+                <button type="submit" class="btn btn-success">
+                    {% if prescription %}
+                        Update Prescription
+                    {% else %}
+                        Save Prescription
+                    {% endif %}
+                </button>
+
+                <!-- BACK BUTTON -->
+                <a href="{% url 'process_consultation' consultation.id %}"
+                   class="btn btn-secondary">
+                    Back
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+{% endblock %}

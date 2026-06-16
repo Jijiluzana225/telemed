@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Request Consultation{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+
+    <div class="col-md-8">
+
+        <div class="card shadow-sm">
+
+            <div class="card-body">
+
+                <h3 class="mb-4 text-center">
+                    Request Consultation | Paghangyo ug Konsultasyon
+                </h3>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label>Chief Complaint | Pangunang Reklamo</label>
+                        {{ form.chief_complaint }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Symptoms | Mga Sintomas</label>
+                        {{ form.symptoms }}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        Submit Consultation Request | Isumite ang Hangyo sa Konsultasyon
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

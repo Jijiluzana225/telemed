@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Appointments</title>
+</head>
+<body>
+
+<h2>Your Appointments</h2>
+
+{% if appointments %}
+
+    {% for appt in appointments %}
+
+        <div style="margin-bottom:20px; border:1px solid #ccc; padding:10px;">
+
+            <p>
+                <b>Patient:</b>
+                {{ appt.patient.first_name }} {{ appt.patient.last_name }}
+            </p>
+
+            <p>
+                <b>Date:</b>
+                {{ appt.appointment_date }}
+            </p>
+
+            <p>
+                <b>Time:</b>
+                {{ appt.appointment_time }}
+            </p>
+
+            <p>
+                <b>Status:</b>
+                {{ appt.status }}
+            </p>
+
+            {% if appt.is_active %}
+                <a href="/room/{{ appt.room_name }}/">
+                    <button>
+                        Join Video Chat
+                    </button>
+                </a>
+            {% else %}
+                <button disabled>
+                    Not Available Yet
+                </button>
+            {% endif %}
+
+        </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <p>No appointments found.</p>
+
+{% endif %}
+
+</body>
+</html>

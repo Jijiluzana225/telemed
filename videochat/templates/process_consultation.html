@@ -1,0 +1,187 @@
+{% extends "base_doctor.html" %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- PATIENT SUMMARY -->
+    <div class="card shadow-sm mb-4 border-0">
+        <div class="card-body">
+
+            <h5 class="mb-3">Patient Information Summary</h5>
+
+            <div class="row align-items-center g-3">
+
+                <!-- IMAGE -->
+                <div class="col-12 col-md-2 text-center">
+                    {% if consultation.patient.profile_picture %}
+                        <img src="{{ consultation.patient.profile_picture.url }}"
+                             class="rounded-circle border"
+                             style="width:90px;height:90px;object-fit:cover;">
+                    {% else %}
+                        <div class="bg-secondary rounded-circle mx-auto"
+                             style="width:90px;height:90px;"></div>
+                    {% endif %}
+                </div>
+
+                <!-- DETAILS -->
+                <div class="col-12 col-md-10">
+
+                    <div class="row">
+
+                        <div class="col-md-6">
+                            <p class="mb-1"><b>Name:</b>
+                                {{ consultation.patient.first_name }}
+                                {{ consultation.patient.last_name }}
+                            </p>
+
+                            <p class="mb-1"><b>Age:</b> {{ consultation.patient.age }}</p>
+                            <p class="mb-1"><b>Gender:</b> {{ consultation.patient.gender }}</p>
+                        </div>
+
+                        <div class="col-md-6">
+                            <p class="mb-1"><b>Phone:</b> {{ consultation.patient.phone_number }}</p>
+                            <p class="mb-1"><b>Email:</b> {{ consultation.patient.email }}</p>
+                            <p class="mb-1"><b>Address:</b> {{ consultation.patient.address }}</p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- CONSULTATION HEADER -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h3>Consultation #{{ consultation.id }}</h3>
+
+            <p><b>Date:</b> {{ consultation.consultation_date }}</p>
+
+            <p><b>Status:</b>
+                <span class="badge bg-warning text-dark">
+                    {{ consultation.status }}
+                </span>
+            </p>
+
+            <p><b>Chief Complaint:</b> {{ consultation.chief_complaint }}</p>
+
+        </div>
+    </div>
+
+    <!-- RECORDS -->
+    <div class="card mt-4">
+        <div class="card-body">
+
+            <h5>Records Status</h5>
+
+            <div class="row g-3">
+
+                <!-- APPOINTMENT -->
+                <div class="col-md-3">
+                    {% if consultation.appointment %}
+                        <a href="{% url 'add_appointment' consultation.id %}"
+                           class="btn btn-warning w-100">
+                            Update Appointment
+                        </a>
+                    {% else %}
+                        <a href="{% url 'add_appointment' consultation.id %}"
+                           class="btn btn-primary w-100">
+                            Add Appointment
+                        </a>
+                    {% endif %}
+                </div>
+
+                <!-- DIAGNOSIS -->
+                <div class="col-md-3">
+                    {% if consultation.diagnosis %}
+                        <a href="{% url 'create_diagnosis' consultation.id %}"
+                           class="btn btn-warning w-100">
+                            Update Diagnosis
+                        </a>
+                    {% else %}
+                        <a href="{% url 'create_diagnosis' consultation.id %}"
+                           class="btn btn-success w-100">
+                            Add Diagnosis
+                        </a>
+                    {% endif %}
+                </div>
+
+                <!-- PRESCRIPTION -->
+                <div class="col-md-3">
+                    {% if consultation.prescriptions.exists %}
+                        <a href="{% url 'add_prescription' consultation.id %}"
+                           class="btn btn-warning w-100">
+                            Update Prescription
+                        </a>
+                    {% else %}
+                        <a href="{% url 'add_prescription' consultation.id %}"
+                           class="btn btn-info w-100">
+                            Add Prescription
+                        </a>
+                    {% endif %}
+                </div>
+
+                <!-- TREATMENT PLAN -->
+                <div class="col-md-3">
+                    {% if consultation.treatment_plans.exists %}
+                        <a href="{% url 'create_treatment_plan' consultation.id %}"
+                           class="btn btn-warning w-100">
+                            Update Treatment Plan
+                        </a>
+                    {% else %}
+                        <a href="{% url 'create_treatment_plan' consultation.id %}"
+                           class="btn btn-danger w-100">
+                            Add Treatment Plan
+                        </a>
+                    {% endif %}
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- STATUS UPDATE -->
+    <div class="card shadow-sm my-4">
+        <div class="card-body">
+
+            <h5 class="mb-3">Update Consultation Status</h5>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="row g-2 align-items-end">
+
+                    <div class="col-md-6">
+                        {{ status_form.status }}
+                    </div>
+
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary w-100">
+                            Save Status
+                        </button>
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- BACK BUTTON -->
+    <div class="text-center mt-4">
+        <a href="{% url 'doctor_dashboard' %}"
+           class="btn btn-secondary px-4">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}
